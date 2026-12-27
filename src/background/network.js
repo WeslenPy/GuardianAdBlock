@@ -36,6 +36,16 @@ const toRequest = (details) =>
 const blocksDocument = (f) =>
   f.fromDocument() && (!f.fromImage() || (f.isHostnameAnchor() && f.isRightAnchor() && !f.getFilter()));
 
+/**
+ * URL sem os parâmetros de rastreamento, ou `null` se nada saiu. O motor compara
+ * nomes por prefixo e às vezes devolve a mesma URL: redirecionar criaria um loop.
+ */
+function cleanUrl({ method, url }, rewrite) {
+  if (!rewrite?.url || method !== 'GET') return null;
+  const count = (u) => new URL(u).searchParams.size;
+  return count(rewrite.url) < count(url) ? rewrite.url : null;
+}
+
 function record(details, filter) {
   if (isPreloadRetry(details)) return;
   countBlocked();
@@ -72,7 +82,8 @@ function handleDocument(details, host, request) {
       .catch(() => {});
     return { cancel: true };
   }
-  return rewrite?.url && details.method === 'GET' ? { redirectUrl: rewrite.url } : null;
+  const redirectUrl = cleanUrl(details, rewrite);
+  return redirectUrl ? { redirectUrl } : null;
 }
 
 function handle(details) {
@@ -104,7 +115,8 @@ function handle(details) {
       }
       return { cancel: true };
     }
-    if (rewrite?.url && details.method === 'GET') return { redirectUrl: rewrite.url };
+    const redirectUrl = cleanUrl(details, rewrite);
+    if (redirectUrl) return { redirectUrl };
   }
   trackRequest(details, host, top, false);
   // A navegação espera o registro dos scriptlets (Firefox aceita Promise aqui).

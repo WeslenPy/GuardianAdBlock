@@ -1,6 +1,7 @@
 // Compila as listas fora da thread principal, para não travar a navegação.
 import { FiltersEngine } from '@ghostery/adblocker';
 import { splitPopupRules } from '../shared/popup-rules.js';
+import { limitRemoveParam } from '../shared/removeparam-rules.js';
 import { ENGINE_CONFIG } from './engine-config.js';
 
 const countOf = (engine) => {
@@ -9,7 +10,7 @@ const countOf = (engine) => {
 };
 
 self.onmessage = ({ data: { texts, resources } }) => {
-  const { main, popup } = splitPopupRules(texts.join('\n'));
+  const { main, popup } = splitPopupRules(limitRemoveParam(texts.join('\n')));
   const engine = FiltersEngine.parse(main, ENGINE_CONFIG);
   engine.updateResources(resources, String(resources.length));
   const popupEngine = FiltersEngine.parse(popup, { loadCosmeticFilters: false });

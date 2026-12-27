@@ -140,6 +140,18 @@ try {
     assert.equal(await driver.getCurrentUrl(), at('site.test', '/?a=1'));
   });
 
+  await test('parâmetro de nome parecido não gera loop', async () => {
+    await visit(at('site.test', '/?utm_source_id=1&b=x%20y'));
+    assert.equal(await driver.getCurrentUrl(), at('site.test', '/?utm_source_id=1&b=x%20y'));
+  });
+  await test('chamada de API mantém os parâmetros', async () => {
+    await visit(at('site.test'));
+    const url = await driver.executeAsyncScript((done) => {
+      fetch('/ok.js?utm_source=x&a=1').then((r) => done(r.url), (e) => done(e.message));
+    });
+    assert.equal(url, at('site.test', '/ok.js?utm_source=x&a=1'));
+  });
+
   await test('seletor de elementos cria regra', async () => {
     await visit(at('site.test'));
     const page = await driver.getWindowHandle();
