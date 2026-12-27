@@ -1,0 +1,24 @@
+{
+  "name": "guardian",
+  "version": "1.0.1",
+  "private": true,
+  "description": "Bloqueador de anúncios e rastreadores para Firefox",
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "devDependencies": {
+    "@ghostery/adblocker": "^2.20.3",
+    "@ghostery/adblocker-webextension": "^2.20.3",
+    "@ghostery/adblocker-webextension-cosmetics": "^2.20.3",
+    "esbuild": "^0.28.2",
+    "selenium-webdriver": "^4.51.0",
+    "tldts-experimental": "^7.6.10",
+    "web-ext": "^10.10.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "lint": "web-ext lint -s dist",
+    "start": "npm run build && web-ext run -s dist",
+    "package": "npm run build && web-ext build -s dist -a artifacts -o",
+    "test": "node test/e2e.mjs"
+  }
+}

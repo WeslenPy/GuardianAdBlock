@@ -1,0 +1,5 @@
+! Title: Guardian – Regras próprias
+! Regras mantidas neste projeto e incluídas na extensão.
+
+! YouTube: aviso flutuante (snackbar)
+youtube.com##div.snackbarViewModelEngagementBarWrapper

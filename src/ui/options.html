@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Guardian – Configurações</title>
+  <link rel="icon" href="../icons/on.svg">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <header>
+    <img src="../icons/on.svg" alt="" width="30" height="30">
+    <h1>Guardian</h1>
+    <nav>
+      <a href="#filtros">Filtros</a>
+      <a href="#regras">Minhas regras</a>
+      <a href="#permitidos">Sites permitidos</a>
+      <a href="#geral">Geral</a>
+    </nav>
+  </header>
+  <main>
+    <p id="status" role="status" hidden></p>
+
+    <section id="filtros">
+      <div class="bar">
+        <p><b id="filterCount"></b> regras ativas. As listas se atualizam uma vez por dia.</p>
+        <button id="update">Atualizar agora</button>
+      </div>
+      <div id="lists"></div>
+      <h2>Adicionar lista</h2>
+      <form id="addList">
+        <input type="url" id="listUrl" required placeholder="https://exemplo.com/lista.txt" aria-label="Endereço da lista">
+        <button class="main">Adicionar</button>
+      </form>
+      <p class="muted">Aceita listas no formato EasyList ou uBlock Origin. Adicione apenas listas em que você confia.</p>
+    </section>
+
+    <section id="regras" hidden>
+      <h2>Adicionar URL</h2>
+      <form id="addUrl">
+        <input type="text" inputmode="url" id="url" required spellcheck="false" autocomplete="off" placeholder="https://exemplo.com/pagina" aria-label="URL">
+        <select id="urlAction" aria-label="Ação">
+          <option value="block">Bloquear</option>
+          <option value="allow">Nunca bloquear</option>
+        </select>
+        <button class="main">Adicionar</button>
+      </form>
+      <p class="muted">Com caminho, vale para aquele endereço. Só com o domínio, vale para o site inteiro.</p>
+      <h2>Regras</h2>
+      <p>Uma regra por linha. Linhas iniciadas por <code>!</code> são comentários.</p>
+      <textarea id="userRules" spellcheck="false" aria-label="Minhas regras"></textarea>
+      <button class="main" id="saveRules">Salvar regras</button>
+      <dl>
+        <dt><code>||anuncios.com^</code></dt><dd>Bloqueia o domínio e os subdomínios</dd>
+        <dt><code>@@||site.com/script.js</code></dt><dd>Abre exceção para um endereço</dd>
+        <dt><code>site.com##.banner</code></dt><dd>Esconde um elemento no site</dd>
+      </dl>
+    </section>
+
+    <section id="permitidos" hidden>
+      <p>O Guardian fica desligado nestes sites e em seus subdomínios. Um domínio por linha.</p>
+      <textarea id="allowlist" spellcheck="false" aria-label="Sites permitidos"></textarea>
+      <button class="main" id="saveAllow">Salvar sites</button>
+    </section>
+
+    <section id="geral" hidden>
+      <h2>Bloqueios</h2>
+      <p><b id="total"></b> no total, <b id="today"></b> hoje.</p>
+      <button id="resetStats">Zerar contagem</button>
+      <h2>Cópia de segurança</h2>
+      <p>Inclui listas escolhidas, regras e sites permitidos.</p>
+      <div class="row">
+        <button id="export">Exportar</button>
+        <button id="import">Importar</button>
+        <input type="file" id="file" accept="application/json,.json" hidden>
+      </div>
+      <p class="muted" id="version"></p>
+    </section>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>

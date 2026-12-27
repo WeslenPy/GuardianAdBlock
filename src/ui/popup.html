@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Guardian</title>
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="../icons/on.svg" alt="" width="22" height="22" id="logo">
+    <strong>Guardian</strong>
+    <label>Proteção <input type="checkbox" class="switch" id="enabled"></label>
+  </header>
+  <main>
+    <section id="site" hidden>
+      <label class="site"><span id="host"></span><input type="checkbox" class="switch" id="siteEnabled"></label>
+      <p id="state" class="muted"></p>
+    </section>
+    <p id="nosite" class="muted" hidden>O Firefox não permite extensões nesta página.</p>
+    <p class="count" id="count"><b id="blocked">0</b> bloqueados nesta página</p>
+    <details id="details">
+      <summary>Domínios bloqueados</summary>
+      <ul id="hosts"></ul>
+    </details>
+    <p class="muted" id="total"></p>
+  </main>
+  <footer>
+    <button id="pick">Bloquear elemento</button>
+    <button id="options">Configurações</button>
+  </footer>
+  <script src="popup.js"></script>
+</body>
+</html>
