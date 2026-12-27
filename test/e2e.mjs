@@ -10,7 +10,6 @@ const HOSTS = ['site.test', 'livre.test', 'ads.test', 'mal.test', 'cdn.test', 'j
 const hits = [];
 
 const PAGE = `<!doctype html><title>pagina</title>
-<div class="snackbarViewModelEngagementBarWrapper">aviso</div>
 <div class="anuncio-local">anuncio</div>
 <div class="caixa"><span>Patrocinado</span></div>
 <div class="caixa"><span>Normal</span></div>
@@ -20,7 +19,8 @@ const PAGE = `<!doctype html><title>pagina</title>
 <iframe id="quadro" src="http://ads.test:PORT/quadro.html"></iframe>
 <script src="http://ads.test:PORT/ad.js"></script>
 <script src="http://cdn.test:PORT/ok.js"></script>
-<script src="/teste.js"></script>`;
+<script src="/teste.js"></script>
+<div class="snackbarViewModelEngagementBarWrapper">aviso</div>`;
 
 const server = http.createServer((req, res) => {
   const { host } = req.headers;
