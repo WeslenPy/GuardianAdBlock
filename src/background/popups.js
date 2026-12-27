@@ -21,7 +21,7 @@ export function startPopups(check) {
     const source = await browser.tabs.get(sourceTabId).catch(() => null);
     if (!hostOf(source?.url ?? '')) return;
     openers.set(tabId, source.url);
-    check(tabId, url);
+    check(tabId, url, source.incognito);
   });
   browser.webNavigation.onCompleted.addListener(({ tabId, frameId, url }) => {
     if (frameId === 0 && url !== 'about:blank') openers.delete(tabId);

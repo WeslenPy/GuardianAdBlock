@@ -4,12 +4,15 @@ import { CATALOG } from '../shared/lists.js';
 import { hostInList, hostOf, normalizeSite, siteOf } from '../shared/hosts.js';
 import { splitPopupRule } from '../shared/popup-rules.js';
 import { describeLists, engine, filterCount, rebuild, removeList, updateLists } from './engine.js';
+import { clearHistory, loadHistory, queryHistory, startVisits } from './history.js';
 import { isProtected, proceedHosts, startNetwork } from './network.js';
 import { clearScriptlets } from './scriptlets.js';
 import { allowed, loadSettings, saveSettings, settings, stats, withNewLists } from './settings.js';
 import { tabInfo } from './tabs.js';
 
 const ready = loadSettings()
+  // Sem estatísticas o bloqueio continua valendo.
+  .then(() => loadHistory().catch((e) => console.warn('Guardian: estatísticas', e)))
   .then(rebuild)
   .then((errors) => {
     for (const [id, e] of Object.entries(errors)) console.warn(`Guardian: lista ${id}: ${e}`);
@@ -18,6 +21,7 @@ const ready = loadSettings()
   .catch((e) => console.error('Guardian: falha ao iniciar', e));
 
 startNetwork(ready);
+startVisits(ready);
 
 // ---------------------------------------------------------------- aparência
 
@@ -182,9 +186,11 @@ const PRIVILEGED = {
     return countRules(value);
   },
   setAllowlist: ({ value }) => setAllowlist(value),
-  async resetStats() {
+  history: async ({ since }) => ({ enabled: settings.history, ...(await queryHistory(since)) }),
+  setHistory: ({ value }) => saveSettings({ history: value }),
+  async clearHistory() {
+    await clearHistory();
     stats.total = 0;
-    stats.days = {};
     await browser.storage.local.set({ stats });
   },
   async exportSettings() {
@@ -208,6 +214,7 @@ const PRIVILEGED = {
       knownLists,
       userRules: value.userRules,
       customLists,
+      history: value.history !== false,
     });
     await setAllowlist(value.allowlist);
     return rebuild();

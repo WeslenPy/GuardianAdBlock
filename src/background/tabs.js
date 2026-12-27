@@ -3,7 +3,22 @@ const tabs = new Map();
 const MAX_LOG = 200;
 
 export function resetTab(tabId) {
-  tabs.set(tabId, { blocked: 0, hosts: new Map(), log: [] });
+  tabs.set(tabId, { blocked: 0, hosts: new Map(), log: [], preloaded: new Map() });
+}
+
+/**
+ * O Firefox pode pré-carregar um recurso, receber o bloqueio e pedi-lo de novo
+ * logo em seguida. É o mesmo anúncio: só a primeira tentativa conta.
+ */
+export function isPreloadRetry({ tabId, frameId, type, url }) {
+  const preloaded = tabs.get(tabId)?.preloaded;
+  if (!preloaded || !['script', 'image', 'imageset', 'stylesheet', 'font'].includes(type)) return false;
+  const key = `${frameId} ${type} ${url}`;
+  const now = Date.now();
+  if (now - preloaded.get(key) < 1000) return true;
+  if (preloaded.size > 500) preloaded.clear();
+  preloaded.set(key, now);
+  return false;
 }
 
 export const tabInfo = (tabId) => {

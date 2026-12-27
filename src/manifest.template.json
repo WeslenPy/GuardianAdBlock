@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "name": "Guardian – Bloqueador de anúncios",
   "short_name": "Guardian",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Bloqueia anúncios, rastreadores e sites maliciosos. Compatível com listas EasyList, uBlock Origin e AdGuard.",
   "browser_specific_settings": {
     "gecko": {

@@ -48,6 +48,11 @@ $('pick').addEventListener('click', async () => {
   await send('pick', { tabId: tab.id });
   window.close();
 });
+$('stats').addEventListener('click', async (e) => {
+  e.preventDefault();
+  await browser.tabs.create({ url: e.target.href });
+  window.close();
+});
 $('options').addEventListener('click', async () => {
   await browser.runtime.openOptionsPage();
   window.close();

@@ -2,11 +2,13 @@
   color-scheme: light dark;
   --bg: #f4f6f5; --card: #ffffff; --text: #1b2126; --muted: #5a656e; --line: #d9dfdc;
   --accent: #12805c; --on-accent: #ffffff; --danger: #b3261e; --off: #7b858d;
+  --blocked: #eb6834; --allowed: #2a78d6;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #15191c; --card: #1f2529; --text: #e8ecee; --muted: #a2adb5; --line: #343c42;
     --accent: #4cc496; --on-accent: #0c2219; --danger: #ff8a80; --off: #87929a;
+    --blocked: #d95926; --allowed: #3987e5;
   }
 }
 * { box-sizing: border-box; }

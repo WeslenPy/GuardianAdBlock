@@ -14,6 +14,7 @@
     <h1>Guardian</h1>
     <nav>
       <a href="#filtros">Filtros</a>
+      <a href="#estatisticas">Estatísticas</a>
       <a href="#regras">Minhas regras</a>
       <a href="#permitidos">Sites permitidos</a>
       <a href="#geral">Geral</a>
@@ -34,6 +35,55 @@
         <button class="main">Adicionar</button>
       </form>
       <p class="muted">Aceita listas no formato EasyList ou uBlock Origin. Adicione apenas listas em que você confia.</p>
+    </section>
+
+    <section id="estatisticas" hidden>
+      <p id="historyOff" class="notice" hidden>O registro está desligado. Os números abaixo não mudam até você ligar.</p>
+      <fieldset id="ranges">
+        <legend>Período</legend>
+        <label><input type="radio" name="range" value="1" checked><span>24 horas</span></label>
+        <label><input type="radio" name="range" value="7"><span>7 dias</span></label>
+        <label><input type="radio" name="range" value="30"><span>30 dias</span></label>
+      </fieldset>
+      <dl class="tiles">
+        <div><dt>Requisições</dt><dd id="sRequests">0</dd></div>
+        <div><dt>Bloqueadas</dt><dd id="sBlocked">0</dd></div>
+        <div><dt>Parte bloqueada</dt><dd id="sPercent">0%</dd></div>
+        <div><dt>Sites visitados</dt><dd id="sSites">0</dd></div>
+      </dl>
+      <div class="panel">
+        <div class="bar">
+          <h2>Requisições ao longo do tempo</h2>
+          <div class="legend"><span><i class="blocked"></i>Bloqueadas</span><span><i class="allowed"></i>Permitidas</span></div>
+        </div>
+        <div class="chart">
+          <div id="axis" aria-hidden="true"></div>
+          <div id="plot" tabindex="0" role="group" aria-label="Gráfico de requisições. Use as setas para percorrer.">
+            <div id="columns" aria-hidden="true"></div>
+            <div id="tip" role="status" hidden></div>
+          </div>
+        </div>
+        <details>
+          <summary>Ver em tabela</summary>
+          <table>
+            <thead><tr><th scope="col">Período</th><th scope="col">Bloqueadas</th><th scope="col">Permitidas</th></tr></thead>
+            <tbody id="chartTable"></tbody>
+          </table>
+        </details>
+      </div>
+      <div class="ranks">
+        <div class="panel"><h2>Domínios mais bloqueados</h2><div id="topBlocked"></div></div>
+        <div class="panel"><h2>Sites mais usados <small>por visitas</small></h2><div id="topSites"></div></div>
+        <div class="panel"><h2>Domínios mais permitidos</h2><div id="topAllowed"></div></div>
+        <div class="panel"><h2>Tipos bloqueados</h2><div id="topTypes"></div></div>
+      </div>
+      <div class="panel privacy">
+        <label for="history">Registrar estatísticas
+          <small>Ficam só neste navegador, por 30 dias. Janelas privativas não são registradas.</small>
+        </label>
+        <input type="checkbox" class="switch" id="history">
+        <button id="clearHistory">Apagar estatísticas</button>
+      </div>
     </section>
 
     <section id="regras" hidden>
@@ -65,9 +115,6 @@
     </section>
 
     <section id="geral" hidden>
-      <h2>Bloqueios</h2>
-      <p><b id="total"></b> no total, <b id="today"></b> hoje.</p>
-      <button id="resetStats">Zerar contagem</button>
       <h2>Cópia de segurança</h2>
       <p>Inclui listas escolhidas, regras e sites permitidos.</p>
       <div class="row">

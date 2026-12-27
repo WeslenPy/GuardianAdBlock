@@ -1,5 +1,6 @@
 import { normalizeSite } from '../shared/hosts.js';
 import { addUrlRules } from '../shared/url-rule.js';
+import { initStats } from './stats.js';
 
 const $ = (id) => document.getElementById(id);
 const send = (action, data) => browser.runtime.sendMessage({ action, ...data });
@@ -67,9 +68,6 @@ async function refresh() {
       return [Object.assign(document.createElement('h2'), { textContent: name }), box];
     }),
   );
-  const today = new Date().toLocaleDateString('sv-SE'); // AAAA-MM-DD
-  $('total').textContent = num(state.stats.total);
-  $('today').textContent = num(state.stats.days[today] ?? 0);
   $('version').textContent = `Versão ${state.version}`;
 }
 
@@ -77,6 +75,8 @@ function fillEditors() {
   $('userRules').value = state.userRules;
   $('allowlist').value = state.allowlist.join('\n');
 }
+
+const refreshStats = initStats((e) => show(`Erro: ${e.message}`, true));
 
 function showTab() {
   const links = [...document.querySelectorAll('nav a')];
@@ -87,6 +87,7 @@ function showTab() {
     else a.removeAttribute('aria-current');
     $(a.hash.slice(1)).hidden = !active;
   }
+  refreshStats();
 }
 
 window.addEventListener('hashchange', showTab);
@@ -139,7 +140,6 @@ $('saveAllow').addEventListener('click', (e) =>
     show('Sites salvos.');
   }),
 );
-$('resetStats').addEventListener('click', (e) => run(e.target, () => send('resetStats')));
 $('export').addEventListener('click', async () => {
   const data = JSON.stringify(await send('exportSettings'), null, 2);
   const href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));

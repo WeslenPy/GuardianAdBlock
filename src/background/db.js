@@ -3,10 +3,11 @@ let opening;
 
 function open() {
   opening ??= new Promise((resolve, reject) => {
-    const req = indexedDB.open('guardian', 1);
+    const req = indexedDB.open('guardian', 2);
     req.onupgradeneeded = () => {
-      req.result.createObjectStore('lists');
-      req.result.createObjectStore('engine');
+      for (const name of ['lists', 'engine', 'history']) {
+        if (!req.result.objectStoreNames.contains(name)) req.result.createObjectStore(name);
+      }
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => {
@@ -29,4 +30,7 @@ async function run(store, mode, fn) {
 
 export const get = (store, key) => run(store, 'readonly', (s) => s.get(key));
 export const put = (store, key, value) => run(store, 'readwrite', (s) => s.put(value, key));
+export const getFrom = (store, key) => run(store, 'readonly', (s) => s.getAll(IDBKeyRange.lowerBound(key)));
+export const delBefore = (store, key) => run(store, 'readwrite', (s) => s.delete(IDBKeyRange.upperBound(key, true)));
+export const clear = (store) => run(store, 'readwrite', (s) => s.clear());
 export const del = (store, key) => run(store, 'readwrite', (s) => s.delete(key));

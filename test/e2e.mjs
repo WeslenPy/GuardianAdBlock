@@ -196,7 +196,7 @@ try {
 
   await test('abas das configurações', async () => {
     await openExt();
-    for (const id of ['regras', 'permitidos', 'geral', 'filtros']) {
+    for (const id of ['estatisticas', 'regras', 'permitidos', 'geral', 'filtros']) {
       await driver.findElement({ css: `nav a[href="#${id}"]` }).click();
       const state = () => js(() => [
         [...document.querySelectorAll('main > section')].filter((s) => !s.hidden).map((s) => s.id).join(),
@@ -298,7 +298,42 @@ try {
     assert.equal(await enabled(), false);
     await send('toggleList', { id: 'guardian', value: true });
   });
-  await test('contabiliza bloqueios', async () => assert.ok((await send('options')).stats.total > 5));
+  await test('estatísticas', async () => {
+    const rank = (id) => js((i) => [...document.querySelectorAll(`#${i} li`)].map((li) => [li.querySelector('.name').textContent, li.querySelector('.value').textContent]), id);
+    const value = (id) => js((i) => Number(document.getElementById(i).textContent), id);
+    await send('clearHistory');
+    await visit(at('site.test'));
+    await driver.navigate().refresh(); // recarregar não é outra visita
+    await visit(at('livre.test'));
+    await visit(at('site.test', '/b'));
+    await openExt('ui/options.html#estatisticas');
+    await wait(async () => (await rank('topSites')).length === 2, 'sites não aparecem');
+    assert.deepEqual(await rank('topSites'), [['site.test', '2'], ['livre.test', '1']]);
+    // 3 cargas de site.test com imagem, iframe e script de ads.test bloqueados.
+    assert.deepEqual(await rank('topBlocked'), [['ads.test', '9']]);
+    assert.deepEqual((await rank('topTypes')).map((r) => r[1]), ['3', '3', '3']);
+    assert.equal(await value('sBlocked'), 9);
+    assert.equal(await value('sSites'), 2);
+    const h = await send('history', { since: 0 });
+    assert.equal(h.allowed + h.blocked, await value('sRequests'));
+    assert.equal(h.series.reduce((n, s) => n + s.blocked, 0), 9);
+    assert.ok(h.allowedHosts.some(([name]) => name === 'ads.test')); // liberado em livre.test
+    for (const days of [7, 30]) {
+      await driver.findElement({ css: `#ranges label:has([value="${days}"])` }).click();
+      await wait(() => js((n) => document.querySelectorAll('#columns .col').length === n, days), `período de ${days} dias`);
+      assert.equal(await value('sBlocked'), 9);
+    }
+    await send('setHistory', { value: false });
+    await visit(at('site.test'));
+    await openExt();
+    assert.equal((await send('history', { since: 0 })).blocked, 9);
+    await send('setHistory', { value: true });
+    await send('clearHistory');
+    assert.equal((await send('history', { since: 0 })).allowed, 0);
+    await visit(at('site.test'));
+    await openExt();
+  });
+  await test('contabiliza bloqueios', async () => assert.ok((await send('options')).stats.total >= 3));
 
   if (process.env.SHOTS) {
     const { writeFile } = await import('node:fs/promises');

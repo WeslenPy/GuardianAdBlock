@@ -8,6 +8,7 @@ Bloqueador de anúncios, rastreadores e sites maliciosos para Firefox 140 ou mai
 - Ocultação de elementos, seletores procedurais (`:has-text` etc.), scriptlets e filtragem de HTML
 - Fechamento de janelas de anúncio (`$popup`) e remoção de parâmetros de rastreamento em URLs
 - Listas EasyList, uBlock Origin e AdGuard, com atualização diária e listas personalizadas
+- Estatísticas locais dos últimos 30 dias: domínios bloqueados, sites usados e volume por período
 - Seletor visual de elementos, no popup ou no menu de contexto
 - Bloqueio ou liberação de uma URL específica
 - Liberação por site, contador por aba, regras próprias, exportação e importação

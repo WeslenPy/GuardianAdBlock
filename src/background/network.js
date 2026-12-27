@@ -2,10 +2,11 @@ import { Request } from '@ghostery/adblocker';
 import { filterRequestHTML } from '@ghostery/adblocker-webextension';
 import { hostInList, hostOf } from '../shared/hosts.js';
 import { engine } from './engine.js';
+import { trackRequest } from './history.js';
 import { matchPopup, openerHost, startPopups } from './popups.js';
 import { ensureScriptlets, removeScriptlets } from './scriptlets.js';
 import { allowed, countBlocked, settings } from './settings.js';
-import { recordBlocked, resetTab } from './tabs.js';
+import { isPreloadRetry, recordBlocked, resetTab } from './tabs.js';
 
 const URLS = ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'];
 const COLLAPSIBLE = new Set(['image', 'imageset', 'sub_frame', 'object', 'media']);
@@ -36,7 +37,9 @@ const blocksDocument = (f) =>
   f.fromDocument() && (!f.fromImage() || (f.isHostnameAnchor() && f.isRightAnchor() && !f.getFilter()));
 
 function record(details, filter) {
+  if (isPreloadRetry(details)) return;
   countBlocked();
+  trackRequest(details, hostOf(details.url), topHost(details), true);
   recordBlocked(details.tabId, hostOf(details.url), {
     time: Date.now(),
     url: details.url.slice(0, 500),
@@ -46,11 +49,12 @@ function record(details, filter) {
 }
 
 /** Fecha a aba se for uma janela de anúncio aberta por um site protegido. */
-function closePopup(tabId, url) {
+function closePopup(tabId, url, incognito) {
   if (!isProtected(openerHost(tabId))) return false;
   const filter = matchPopup(tabId, url);
   if (!filter) return false;
   countBlocked();
+  trackRequest({ incognito, type: 'popup' }, hostOf(url), openerHost(tabId), true);
   browser.tabs.remove(tabId).catch(() => {});
   return true;
 }
@@ -78,8 +82,10 @@ function handle(details) {
   const isFrame = isMain || details.type === 'sub_frame';
   if (isMain) resetTab(details.tabId);
   if (!engine) return {};
-  if (isMain && closePopup(details.tabId, details.url)) return { cancel: true };
-  if (!isProtected(topHost(details))) {
+  if (isMain && closePopup(details.tabId, details.url, details.incognito)) return { cancel: true };
+  const top = topHost(details);
+  if (!isProtected(top)) {
+    trackRequest(details, host, top, false);
     return isFrame ? removeScriptlets(host).then(() => ({})) : {};
   }
 
@@ -100,6 +106,7 @@ function handle(details) {
     }
     if (rewrite?.url && details.method === 'GET') return { redirectUrl: rewrite.url };
   }
+  trackRequest(details, host, top, false);
   // A navegação espera o registro dos scriptlets (Firefox aceita Promise aqui).
   return isFrame ? ensureScriptlets(host, details.url).then(() => ({})) : {};
 }

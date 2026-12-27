@@ -9,10 +9,11 @@ const DEFAULTS = {
   customLists: [], // { id, name, url }
   userRules: '',
   allowlist: [],
+  history: true, // registrar estatísticas de uso (ver history.js)
 };
 
 export const settings = structuredClone(DEFAULTS);
-export const stats = { total: 0, days: {} };
+export const stats = { total: 0 };
 export let allowed = new Set();
 
 /**
@@ -28,7 +29,7 @@ export function withNewLists(saved) {
 export async function loadSettings() {
   const stored = await browser.storage.local.get(['settings', 'stats']);
   if (stored.settings) Object.assign(settings, withNewLists(stored.settings));
-  Object.assign(stats, stored.stats);
+  stats.total = stored.stats?.total ?? 0;
   allowed = new Set(settings.allowlist);
 }
 
@@ -40,13 +41,9 @@ export async function saveSettings(patch) {
 
 let statsTimer;
 export function countBlocked() {
-  const now = new Date();
-  const day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
   stats.total += 1;
-  stats.days[day] = (stats.days[day] ?? 0) + 1;
   statsTimer ??= setTimeout(() => {
     statsTimer = undefined;
-    for (const old of Object.keys(stats.days).sort().slice(0, -30)) delete stats.days[old];
     browser.storage.local.set({ stats });
   }, 5000);
 }
