@@ -1,6 +1,6 @@
 # Guardian
 
-Bloqueador de anúncios, rastreadores e sites maliciosos para Firefox 140 ou mais recente.
+Bloqueador de anúncios, rastreadores e sites maliciosos para Firefox 142 ou mais recente.
 
 ## Recursos
 
